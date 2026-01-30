@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chá Revelação - Richard e Veronica</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { 
+            display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            min-height: 100vh; margin: 0; background: #fdf2f8; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow: hidden;
+        }
+
+        /* Tela de Boas-vindas */
+        #welcome-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 100; text-align: center;
+            padding: 20px;
+        }
+
+        #welcome-screen h1 { color: #d81b60; font-size: 2.8rem; margin-bottom: 10px; }
+        #welcome-screen p { color: #555; font-size: 1.5rem; line-height: 1.6; }
+
+        .btn-start {
+            margin-top: 35px; padding: 20px 60px; font-size: 1.4rem;
+            background: #d81b60; color: white; border: none; border-radius: 50px;
+            cursor: pointer; font-weight: bold; transition: 0.3s;
+            box-shadow: 0 5px 20px rgba(216, 27, 96, 0.4);
+        }
+        .btn-start:hover { transform: scale(1.05); background: #c2185b; }
+
+        /* Container do Jogo */
+        #game-container {
+            position: relative;
+            width: 800px; height: 600px; 
+            background-color: #eee;
+            background-position: center;
+            background-size: cover;
+            border: 10px solid white;
+            border-radius: 15px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.15);
+        }
+
+        canvas { position: absolute; top: 0; left: 0; cursor: crosshair; }
+
+        .controls { margin-top: 25px; }
+        .btn-reset {
+            padding: 12px 25px; background: #333; color: white;
+            border: none; border-radius: 8px; cursor: pointer; font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="885_Inspiring Uplifting Wedding.mp3" type="audio/mpeg">
+        Seu navegador não suporta áudio.
+    </audio>
+
+    <div id="welcome-screen">
+        <h1>🎉 Parabéns, papais!</h1>
+        <p>Será menino ou menina?<br>✨ <strong>Raspe para descobrir!</strong></p>
+        <button class="btn-start" onclick="startGame()">DESCOBRIR AGORA!</button>
+    </div>
+
+    <div id="game-container">
+        <canvas id="bridge"></canvas>
+    </div>
+
+    <div class="controls">
+        <button class="btn-reset" onclick="location.reload()">Novo Sorteio / Resetar</button>
+    </div>
+
+<script>
+    const canvas = document.getElementById('bridge');
+    const ctx = canvas.getContext('2d');
+    const container = document.getElementById('game-container');
+    const music = document.getElementById('bg-music');
+    const imgCapa = new Image();
+    
+    // Configurações das fotos
+    const fotosEscondidas = ['FOTO 2.png', 'FOTO 3.png'];
+    imgCapa.src = 'FOTO 1.png'; 
+
+    function startGame() {
+        // Toca a música ao interagir
+        music.play().catch(e => console.log("Áudio bloqueado até interação total."));
+
+        // Esconde tela inicial
+        document.getElementById('welcome-screen').style.display = 'none';
+        
+        // Sorteio Aleatório
+        const fotoSorteada = fotosEscondidas[Math.floor(Math.random() * fotosEscondidas.length)];
+        container.style.backgroundImage = `url('${fotoSorteada}')`;
+        
+        setupCanvas();
+    }
+
+    function setupCanvas() {
+        canvas.width = container.offsetWidth;
+        canvas.height = container.offsetHeight;
+        
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.drawImage(imgCapa, 0, 0, canvas.width, canvas.height);
+        
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineWidth = 65; 
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+    }
+
+    let isDrawing = false;
+
+    function scratch(e) {
+        if (!isDrawing) return;
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+        const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+        
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        ctx.lineTo(x, y);
+        ctx.stroke();
+    }
+
+    // Eventos Mouse
+    canvas.addEventListener('mousedown', (e) => { isDrawing = true; ctx.beginPath(); scratch(e); });
+    canvas.addEventListener('mousemove', scratch);
+    window.addEventListener('mouseup', () => isDrawing = false);
+    
+    // Eventos Touch
+    canvas.addEventListener('touchstart', (e) => { isDrawing = true; ctx.beginPath(); scratch(e); });
+    canvas.addEventListener('touchmove', (e) => { e.preventDefault(); scratch(e); }, { passive: false });
+    window.addEventListener('touchend', () => isDrawing = false);
+</script>
+
+</body>
+</html>
